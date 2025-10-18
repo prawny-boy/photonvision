@@ -30,6 +30,7 @@ import edu.wpi.first.math.MatBuilder;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.Nat;
 import edu.wpi.first.math.numbers.*;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.networktables.BooleanPublisher;
 import edu.wpi.first.networktables.BooleanSubscriber;
 import edu.wpi.first.networktables.DoubleArraySubscriber;
@@ -123,7 +124,7 @@ public class PhotonCamera implements AutoCloseable {
      *     NetworkTableInstance::getDefault
      * @param cameraName The name of the camera, as seen in the UI.
      */
-    public PhotonCamera(NetworkTableInstance instance, String cameraName) {
+    public PhotonCamera(NetworkTableInstance instance, String cameraName, Optional<Transform3d> cameraToRobot) {
         name = cameraName;
         disconnectAlert =
                 new Alert(
@@ -168,6 +169,9 @@ public class PhotonCamera implements AutoCloseable {
 
         // HACK - start a TimeSyncServer, if we haven't yet.
         TimeSyncSingleton.load();
+
+        if (resultSubscriber)
+        PacketSubscriber.PacketResult<U>
 
         // HACK - check if things are compatible
         verifyDependencies();

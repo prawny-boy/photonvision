@@ -18,8 +18,12 @@
 package org.photonvision.vision.frame;
 
 import org.photonvision.common.util.math.MathUtils;
+import org.photonvision.vision.calibration.CameraCalibrationCoefficients;
 import org.photonvision.vision.opencv.CVMat;
 import org.photonvision.vision.opencv.Releasable;
+
+import edu.wpi.first.cscore.VideoMode;
+import edu.wpi.first.math.geometry.Transform3d;
 
 public class Frame implements Releasable {
     public final long sequenceID;
@@ -63,7 +67,7 @@ public class Frame implements Releasable {
                 new CVMat(),
                 FrameThresholdType.NONE,
                 MathUtils.wpiNanoTime(),
-                new FrameStaticProperties(0, 0, 0, null));
+                new FrameStaticProperties(0, 0, 0, null, Transform3d.kZero));
     }
 
     public void copyTo(Frame destFrame) {

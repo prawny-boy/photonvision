@@ -270,7 +270,12 @@ export interface UiCameraConfiguration {
 
 export interface CameraSettingsChangeRequest {
   fov: number;
-  quirksToChange: Record<ValidQuirks, boolean>;
+  quirksToChange: Record<string, boolean>;
+  transform3d?: {
+    x: number;
+    y: number;
+    z: number;
+  };
 }
 
 export const PlaceholderCameraSettings: UiCameraConfiguration = {

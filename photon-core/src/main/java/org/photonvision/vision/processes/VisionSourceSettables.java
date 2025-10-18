@@ -18,6 +18,8 @@
 package org.photonvision.vision.processes;
 
 import edu.wpi.first.cscore.VideoMode;
+import edu.wpi.first.math.geometry.Transform3d;
+
 import java.util.HashMap;
 import org.photonvision.common.configuration.CameraConfiguration;
 import org.photonvision.common.logging.LogGroup;
@@ -132,7 +134,8 @@ public abstract class VisionSourceSettables {
                                                 it.unrotatedImageSize.width == videoMode.width
                                                         && it.unrotatedImageSize.height == videoMode.height)
                                 .findFirst()
-                                .orElse(null));
+                                .orElse(null), Transform3d.kZero
+                        );
     }
 
     public FrameStaticProperties getFrameStaticProperties() {

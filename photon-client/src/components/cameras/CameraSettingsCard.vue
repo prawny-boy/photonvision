@@ -13,7 +13,12 @@ const theme = useTheme();
 
 const tempSettingsStruct = ref<CameraSettingsChangeRequest>({
   fov: useCameraSettingsStore().currentCameraSettings.fov.value,
-  quirksToChange: Object.assign({}, useCameraSettingsStore().currentCameraSettings.cameraQuirks.quirks)
+  quirksToChange: Object.assign({}, useCameraSettingsStore().currentCameraSettings.cameraQuirks.quirks),
+  transform3d: {
+    x: 0,
+    y: 0,
+    z: 0
+  }
 });
 
 const arducamSelectWrapper = computed<number>({
@@ -61,7 +66,13 @@ const settingsHaveChanged = (): boolean => {
     if (a.quirksToChange[q] != b.cameraQuirks.quirks[q]) return true;
   }
 
-  return a.fov != b.fov.value;
+  if (a.fov !== b.fov.value) return true;
+
+  const t1 = a.transform3d || { x: 0, y: 0, z: 0 };
+  const t2 = b.transform3d || { x: 0, y: 0, z: 0 };
+  if (t1.x !== t2.x || t1.y !== t2.y || t1.z !== t2.z) return true;
+
+  return false;
 };
 
 const resetTempSettingsStruct = () => {
@@ -73,32 +84,49 @@ const resetTempSettingsStruct = () => {
 };
 
 const saveCameraSettings = () => {
-  useCameraSettingsStore()
+  const cameraStore = useCameraSettingsStore();
+  const stateStore = useStateStore();
+
+  cameraStore
     .updateCameraSettings(tempSettingsStruct.value)
     .then((response) => {
-      useStateStore().showSnackbarMessage({ color: "success", message: response.data.text || response.data });
+      stateStore.showSnackbarMessage({
+        color: "success",
+        message: response.data.text || response.data
+      });
 
-      // Update the local settings cause the backend checked their validity. Assign is to deref value
-      useCameraSettingsStore().currentCameraSettings.fov.value = tempSettingsStruct.value.fov;
-      useCameraSettingsStore().currentCameraSettings.cameraQuirks.quirks = Object.assign(
+      cameraStore.currentCameraSettings.fov.value = tempSettingsStruct.value.fov;
+      cameraStore.currentCameraSettings.cameraQuirks.quirks = Object.assign(
         {},
         tempSettingsStruct.value.quirksToChange
       );
+
+      if (cameraStore.currentCameraSettings.transform3d) {
+        Object.assign(
+          cameraStore.currentCameraSettings.transform3d,
+          tempSettingsStruct.value.transform3d
+        );
+      } else {
+        cameraStore.currentCameraSettings.transform3d = { 
+          ...tempSettingsStruct.value.transform3d 
+        };
+      }
     })
     .catch((error) => {
       resetTempSettingsStruct();
+
       if (error.response) {
-        useStateStore().showSnackbarMessage({
+        stateStore.showSnackbarMessage({
           color: "error",
           message: error.response.data.text || error.response.data
         });
       } else if (error.request) {
-        useStateStore().showSnackbarMessage({
+        stateStore.showSnackbarMessage({
           color: "error",
           message: "Error while trying to process the request! The backend didn't respond."
         });
       } else {
-        useStateStore().showSnackbarMessage({
+        stateStore.showSnackbarMessage({
           color: "error",
           message: "An error occurred while trying to process the request."
         });
@@ -170,7 +198,7 @@ const wrappedCameras = computed<SelectItem[]>(() =>
         :select-cols="8"
       />
       <pv-number-input
-        v-model="tempSettingsStruct.fov"
+        v-model="tempSettingsStruct.value.fov"
         :tooltip="
           !useCameraSettingsStore().currentCameraSettings.fov.managedByVendor
             ? 'Field of view (in degrees) of the camera measured across the diagonal of the frame, in a video mode which covers the whole sensor area.'
@@ -192,6 +220,15 @@ const wrappedCameras = computed<SelectItem[]>(() =>
         ]"
         :select-cols="8"
       />
+      <pv-input-group
+        v-show="currentCameraIsArducam"
+        label="Robot → Camera Transform (X, Y, Z)"
+        :cols="8"
+      >
+        <pv-input v-model="tempSettingsStruct.value.transform3d.x" label="X" type="number" step="0.01" />
+        <pv-input v-model="tempSettingsStruct.value.transform3d.y" label="Y" type="number" step="0.01" />
+        <pv-input v-model="tempSettingsStruct.value.transform3d.z" label="Z" type="number" step="0.01" />
+      </pv-input-group>
     </v-card-text>
     <v-card-text class="d-flex pt-0">
       <v-col cols="6" class="pa-0 pr-2">

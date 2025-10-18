@@ -167,14 +167,22 @@ export const useCameraSettingsStore = defineStore("cameraSettings", {
       data: CameraSettingsChangeRequest,
       cameraUniqueName: string = useStateStore().currentCameraUniqueName
     ) {
-      // The camera settings endpoint doesn't actually require all data, instead, it needs key data such as the FOV
-      const payload = {
+      // The camera settings endpoint doesn't actually require all data,
+      // but we include transform3d if present for robot-to-camera calibration
+      const payload: any = {
         fov: data.fov,
         quirksToChange: data.quirksToChange,
         cameraUniqueName: cameraUniqueName
       };
+      if (data.transform3d) {
+        payload.transform3d = {
+          x: data.transform3d.x ?? 0,
+          y: data.transform3d.y ?? 0,
+          z: data.transform3d.z ?? 0
+        };
+      }
       return axios.post("/settings/camera", payload);
-    },
+    },    
     /**
      * Create a new Pipeline for the provided camera.
      *

@@ -22,6 +22,7 @@ import org.opencv.core.Point;
 import org.photonvision.common.util.numbers.DoubleCouple;
 import org.photonvision.vision.calibration.CameraCalibrationCoefficients;
 import org.photonvision.vision.opencv.ImageRotationMode;
+import edu.wpi.first.math.geometry.Transform3d;
 
 /** Represents the properties of a frame. */
 public class FrameStaticProperties {
@@ -35,6 +36,7 @@ public class FrameStaticProperties {
     public final double horizontalFocalLength;
     public final double verticalFocalLength;
     public CameraCalibrationCoefficients cameraCalibration;
+    public final Transform3d cameraToRobot;
 
     // CameraCalibrationCoefficients hold native memory, so cache them here to avoid extra allocations
     private final FrameStaticProperties[] cachedRotationStaticProperties =
@@ -46,8 +48,8 @@ public class FrameStaticProperties {
      * @param mode The Video Mode of the camera.
      * @param fov The FOV (Field Of Vision) of the image in degrees.
      */
-    public FrameStaticProperties(VideoMode mode, double fov, CameraCalibrationCoefficients cal) {
-        this(mode != null ? mode.width : 1, mode != null ? mode.height : 1, fov, cal);
+    public FrameStaticProperties(VideoMode mode, double fov, CameraCalibrationCoefficients cal, Transform3d cameraToRobot) {
+        this(mode != null ? mode.width : 1, mode != null ? mode.height : 1, fov, cal, cameraToRobot);
     }
 
     /**
@@ -58,11 +60,12 @@ public class FrameStaticProperties {
      * @param fov The FOV (Field Of Vision) of the image in degrees.
      */
     public FrameStaticProperties(
-            int imageWidth, int imageHeight, double fov, CameraCalibrationCoefficients cal) {
+            int imageWidth, int imageHeight, double fov, CameraCalibrationCoefficients cal, Transform3d cameraToRobot) {
         this.imageWidth = imageWidth;
         this.imageHeight = imageHeight;
         this.fov = fov;
         this.cameraCalibration = cal;
+        this.cameraToRobot = cameraToRobot;
 
         imageArea = this.imageWidth * this.imageHeight;
 
@@ -104,13 +107,13 @@ public class FrameStaticProperties {
         }
 
         if (cameraCalibration == null) {
-            return new FrameStaticProperties(newWidth, newHeight, fov, null);
+            return new FrameStaticProperties(newWidth, newHeight, fov, null, cameraToRobot);
         }
 
         if (cachedRotationStaticProperties[rotation.ordinal()] == null) {
             cachedRotationStaticProperties[rotation.ordinal()] =
                     new FrameStaticProperties(
-                            newWidth, newHeight, fov, cameraCalibration.rotateCoefficients(rotation));
+                            newWidth, newHeight, fov, cameraCalibration.rotateCoefficients(rotation), cameraToRobot);
         }
 
         return cachedRotationStaticProperties[rotation.ordinal()];

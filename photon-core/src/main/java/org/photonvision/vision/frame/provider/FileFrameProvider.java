@@ -29,6 +29,8 @@ import org.photonvision.vision.frame.FrameStaticProperties;
 import org.photonvision.vision.opencv.CVMat;
 import org.photonvision.vision.opencv.Releasable;
 
+import edu.wpi.first.math.geometry.Transform3d;
+
 /**
  * A {@link FrameProvider} that will read and provide an image from a {@link java.nio.file.Path
  * path}.
@@ -70,7 +72,7 @@ public class FileFrameProvider extends CpuImageProcessor implements Releasable {
 
         Mat rawImage = Imgcodecs.imread(path.toString());
         if (rawImage.cols() > 0 && rawImage.rows() > 0) {
-            properties = new FrameStaticProperties(rawImage.width(), rawImage.height(), fov, calibration);
+            properties = new FrameStaticProperties(rawImage.width(), rawImage.height(), fov, calibration, Transform3d.kZero);
             originalFrame = new CVMat(rawImage);
         } else {
             throw new RuntimeException("Image loading failed!");
